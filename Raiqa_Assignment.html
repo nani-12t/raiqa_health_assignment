@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Counter & List App</title>
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: black;
+      background-size: 400% 400%;
+      animation: gradientBG 10s ease infinite;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+<div id="root" class="w-full max-w-md"></div>
+
+<script type="text/babel">
+function App() {
+  const [counter, setCounter] = React.useState(0);
+  const [list, setList] = React.useState([]);
+  const [sortAsc, setSortAsc] = React.useState(true);
+
+  const increment = () => setCounter(prev => prev + 1);
+  const decrement = () => setCounter(prev => (prev > 0 ? prev - 1 : 0));
+
+  const addToList = () => {
+    if (counter > 0 && !list.includes(counter)) {
+      setList(prev => [...prev, counter]);
+      setCounter(0);
+    }
+  };
+
+  const sortList = () => {
+    setSortAsc(prev => !prev);
+    setList(prev => [...prev].sort((a, b) => sortAsc ? b - a : a - b));
+  };
+
+  const resetList = () => setList([]);
+
+  const removeItem = (value) => {
+    setList(prev => prev.filter(item => item !== value));
+  };
+
+  const highest = list.length ? Math.max(...list) : null;
+  const lowest = list.length ? Math.min(...list) : null;
+
+  return (
+    <div className="glass rounded-3xl p-6 shadow-2xl fade-in">
+      <h1 className="text-3xl font-bold text-center text-white mb-6 drop-shadow-lg">Counter & List App</h1>
+      
+      {/* Counter Section */}
+      <div className="glass rounded-2xl p-5 mb-6 text-center shadow-lg">
+        <div className="flex justify-center items-center gap-6 mb-4">
+          <button onClick={decrement} className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-full text-xl font-bold shadow-md transition-transform transform hover:scale-110">-</button>
+          <span className="text-4xl font-bold text-white drop-shadow-lg">{counter}</span>
+          <button onClick={increment} className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-full text-xl font-bold shadow-md transition-transform transform hover:scale-110">+</button>
+        </div>
+        <button onClick={addToList} className="bg-blue-500 hover:bg-blue-600 text-white px-8 py-2 rounded-lg text-lg font-semibold shadow-lg transition-transform transform hover:scale-105">Add to List</button>
+      </div>
+
+      {/* Numbers List */}
+      <div className="glass rounded-2xl p-5 shadow-lg">
+        <div className="flex justify-between items-center mb-3">
+          <h2 className="font-semibold text-white text-lg">Numbers List</h2>
+          <div className="flex gap-2">
+            <button onClick={resetList} className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded shadow-md transition-transform transform hover:scale-105">Reset</button>
+            <button onClick={sortList} className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded shadow-md transition-transform transform hover:scale-105">Sort {sortAsc ? "↓" : "↑"}</button>
+          </div>
+        </div>
+        <ul>
+          {list.map((num, idx) => (
+            <li key={idx} className={`flex justify-between items-center px-3 py-2 mb-2 rounded-lg shadow-md fade-in ${num === highest ? "bg-green-300" : num === lowest ? "bg-red-300" : "bg-white"}`}>
+              <span className="font-semibold">{num} <span className="text-gray-500 text-sm">#{idx + 1}</span></span>
+              <button onClick={() => removeItem(num)} className="text-red-600 font-bold hover:scale-110 transition-transform">×</button>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-white mt-2">Total numbers: {list.length}</p>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
